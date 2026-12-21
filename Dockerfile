@@ -14,6 +14,17 @@ RUN --mount=type=cache,target=/root/.m2 \
 FROM amazoncorretto:25@sha256:84b86f379f8e04caf7b1ddc5326411f5eac161dbcdd2b547de7023902be7f5a5
 LABEL org.opencontainers.image.authors="m.buechner@dnb.de"
 ENV TZ=Europe/Berlin
+# CVE-2026-141596: remove when Corretto ships the fixed Amazon Linux RPM.
+RUN set -eu; \
+    if [ "$(rpm -q expat)" = expat-2.11.0-1.amzn2023.0.1.x86_64 ]; then \
+        sha=ade1a756ba49def2206a255474d03de82d947e431af79e3490df3cd48db62d74; \
+        curl -fsSL --retry 3 -o /tmp/expat.rpm \
+            "https://cdn.amazonlinux.com/al2023/blobstore/$sha/expat-2.11.0-1.amzn2023.0.2.x86_64.rpm"; \
+        echo "$sha  /tmp/expat.rpm" | sha256sum -c -; \
+        rpmkeys --checksig /tmp/expat.rpm; \
+        rpm -U /tmp/expat.rpm; \
+        rm /tmp/expat.rpm; \
+    fi
 WORKDIR /opt/iiif
 COPY --from=build /workspace/target/iiif.jar /workspace/target/bom.json ./
 # Embedded Tomcat needs a writable temporary directory on a read-only root.
