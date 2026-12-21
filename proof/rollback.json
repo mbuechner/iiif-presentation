@@ -1,0 +1,25 @@
+{
+  "registry": "loopback",
+  "gate": "Trivy report replay",
+  "findings": [
+    "HIGH CVE-2026-141596 · amazon/expat 2.11.0-1.amzn2023.0.1 · Fix 2.11.0-1.amzn2023.0.2"
+  ],
+  "blocked": "sha256:bd3dd9dcb849cfc23e791c97c363bcd06c0a2fc10990dc65aa061563f88ba2c9",
+  "rolling": [
+    "sha256:494cb5952c7661885018105220553b3c03f48f4fe1576fffeddde333d53b0664",
+    "sha256:494cb5952c7661885018105220553b3c03f48f4fe1576fffeddde333d53b0664",
+    "sha256:494cb5952c7661885018105220553b3c03f48f4fe1576fffeddde333d53b0664"
+  ],
+  "issue_writes": [
+    "POST"
+  ],
+  "restored": "sha256:494cb5952c7661885018105220553b3c03f48f4fe1576fffeddde333d53b0664",
+  "attempts": [
+    "sha256:494cb5952c7661885018105220553b3c03f48f4fe1576fffeddde333d53b0664",
+    "sha256:53ed97fd1ab9d62e3f7e5289ed8be910e63e23c2c3c3a90987bd6a403c346a3e",
+    "sha256:494cb5952c7661885018105220553b3c03f48f4fe1576fffeddde333d53b0664"
+  ],
+  "imageID": "sha256:28d9f0153543c528f959782ba0fb89d633ddf4dd4458eb6a8f773578ef542dcd",
+  "pod": "8da1cedb3911ea78c44974b6cdf61bac2271c1a63de070879731075fc976cddf",
+  "http": 200
+}
