@@ -1,0 +1,38 @@
+name: IIIF delivery
+on:
+  pull_request:
+    branches: [main]
+  merge_group:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '17 6 * * *'
+  workflow_dispatch:
+    inputs:
+      digest:
+        description: Optional historical sha256 digest to audit without publishing
+        type: string
+        required: false
+
+permissions: {}
+jobs:
+  iiif:
+    name: iiif
+    uses: mbuechner/digestwerk/.github/workflows/delivery.yml@56b281c21174a277294ab227e365f2c596605792
+    permissions:
+      contents: write
+      packages: write
+      id-token: write
+      issues: write
+    with:
+      service: iiif
+      context: '.'
+      test_command: |
+        builder=$(awk '/^FROM / {print $2; exit}' Dockerfile)
+        docker run --rm --platform linux/amd64 -v "$PWD:/workspace" -w /workspace \
+          --entrypoint /bin/sh "$builder" -ec 'MAVEN_CONFIG= ./mvnw --batch-mode --no-transfer-progress verify'
+      port: 8080
+      ready_path: /
+      app_purl: 'pkg:maven/org.springframework.boot/spring-boot@'
+      audit_digest: ${{ inputs.digest || '' }}
+      registry_only: true
