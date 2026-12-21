@@ -1,4 +1,4 @@
-[![Java CI with Maven](https://github.com/mbuechner/iiif-presentation/actions/workflows/maven.yml/badge.svg)](https://github.com/mbuechner/iiif-presentation/actions/workflows/maven.yml) [![Docker](https://github.com/mbuechner/iiif-presentation/actions/workflows/docker-publish.yml/badge.svg)](https://github.com/mbuechner/iiif-presentation/actions/workflows/docker-publish.yml)
+[![Java CI with Maven](https://github.com/mbuechner/iiif-presentation/actions/workflows/maven.yml/badge.svg)](https://github.com/mbuechner/iiif-presentation/actions/workflows/maven.yml) [![IIIF delivery](https://github.com/mbuechner/iiif-presentation/actions/workflows/iiif.yml/badge.svg)](https://github.com/mbuechner/iiif-presentation/actions/workflows/iiif.yml)
 
 # IIIF
 
@@ -35,8 +35,17 @@ An online Maven `verify` writes the CycloneDX SBOM to `target/bom.json`.
 
 ## Container releases
 
-- Publishing a stable release queues the workflow on `main` if the tagged commit contains the trigger. For manual runs, use **Actions → Docker** on `main` with optional `release_tag`. Builds use the tagged source, Dockerfile, and commit timestamp.
-- Daily at **06:17 UTC**, rebuild if the release commit or either `linux/amd64` base digest changed, or the version tag is missing. Otherwise rescan the existing digest.
-- HTTP probe → Trivy (image + optional SBOM) → Cosign → `ghcr.io/mbuechner/iiif/iiif:<release_tag>`. Fixable High/Critical CVEs block promotion. The maintained release also gets `latest` and `tagged`.
+[Digestwerk](https://github.com/mbuechner/digestwerk/tree/56b281c21174a277294ab227e365f2c596605792) handles the single HTTP service.
+Run Renovate with the shared preset. Require `Maven verify` and `iiif / checks` on PRs before allowing automatic Docker digest and patch or Maven patch merges. Review majors manually.
 
-Grant the repository write access under GHCR **Manage Actions access**. Set `CONTAINER_RELEASE_TAG` to override the latest stable release and `CONTAINER_HTTP_PATH` to override `/`.
+On `main`, the workflow publishes `iiif-<commit>` and builds the tagged source from `.` once per missing `candidate-<commit>` in
+`ghcr.io/mbuechner/iiif-presentation/iiif`. At 06:17 UTC daily it checks the candidate again.
+Syft must find Maven and OS packages in the CycloneDX inventory. Trivy blocks CRITICAL and fixable HIGH.
+An anonymous pull, HTTP 200 on `GET /` at port 8080 and verified Cosign signatures for the image and SBOM precede `:verified`.
+Check the run summary and `evidence-iiif-*` artifacts for the decision. A held candidate keeps the previous tag and one incident open.
+Registry-only mode leaves OpenShift and `:rolling` untouched.
+
+```sh
+gh workflow run iiif.yml                         # reconcile the current release
+gh workflow run iiif.yml -f digest=sha256:...    # inventory and scan only
+```
