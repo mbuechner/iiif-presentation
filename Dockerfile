@@ -11,7 +11,7 @@ RUN --mount=type=cache,target=/root/.m2 \
     MAVEN_CONFIG= ./mvnw --batch-mode --no-transfer-progress \
     ${SOURCE_DATE_EPOCH:+"-Dproject.build.outputTimestamp=$SOURCE_DATE_EPOCH"} verify
 
-FROM amazoncorretto:25@sha256:25edc8a361cc321cf897e4798ae408f0fe5f984a0d6bf7c2fd2a5417a1083f90
+FROM amazoncorretto:25@sha256:84b86f379f8e04caf7b1ddc5326411f5eac161dbcdd2b547de7023902be7f5a5
 LABEL org.opencontainers.image.authors="m.buechner@dnb.de"
 ENV TZ=Europe/Berlin
 WORKDIR /opt/iiif
